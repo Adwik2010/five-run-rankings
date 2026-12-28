@@ -315,17 +315,12 @@ $\tau$-bench: A benchmark for tool-agent-user interaction in real-world domains.
 \end{thebibliography}
 \endgroup
 
-\section*{LLM Usage}
-OpenAI Codex agents proposed the research question, searched the literature, designed and derived the reporting rules, wrote and executed the analysis, checked the mathematical arguments, and drafted and revised the manuscript. Other agent sessions independently enumerated comparisons and checked the design and source tables. Automated checks included exact replay from the public file and exhaustive enumeration of small panels. The analysis uses existing benchmark outcomes. No agent generated new trial outcomes for this study. These computational and agent checks do not constitute independent human validation.
-
 \section*{Data and reproducibility}
 The anonymous supplement contains the derived histograms, the numerical transcription from Table~5 and Figure~7 of \citet{delta}, scripts and exact witnesses. With Python 3.12, run \texttt{python -I -B src/check.py} from the extracted directory. Supplying the path to the source file \texttt{data/processed/tbench2\_trials.csv} from the pinned archive of \citet{messing} repeats the aggregation and checks the input digest. To reproduce the ranges for DeltaScience row 6, run the following command.
 \begin{verbatim}
 python -I -B src/conditional.py 65 17.8 40.0 4.6
 \end{verbatim}
 
-
-\clearpage
 \appendix
 \section{Sharpness and reproducibility checks}\label{app:proof}
 \paragraph{Baseline bound.}
@@ -353,4 +348,7 @@ Of 50 labels marked \texttt{paper\_design} in the source, 15 are complete. Among
 
 \paragraph{Pooled constraint.}
 The six percentages in Figure~7 of \citet{delta} uniquely imply $(437,70,48,37,24,99)$ pooled over $11\cdot65$ cells. For each row pair, start at $(0,0)$ and successively add all feasible $(h_2,h_3)$ for the other nine rows, retaining distinct sums up to $(48,37)$ coordinatewise. For each candidate pair check that subtracting its combined counts from $(48,37)$ gives a reachable sum. The other four bins follow from endpoint totals, task count and total successes. All 58,092 candidate pairs across 55 row pairs pass. This checks the pooled histogram in addition to the binary columns. Other published information could constrain the outcomes further.
+
+\section*{LLM Usage}
+OpenAI Codex agents proposed the research question, searched the literature, designed and derived the reporting rules, wrote and executed the analysis, checked the mathematical arguments, and drafted and revised the manuscript. Other agent sessions independently enumerated comparisons and checked the design and source tables. Automated checks included exact replay from the public file and exhaustive enumeration of small panels. The analysis uses existing benchmark outcomes. No agent generated new trial outcomes for this study. These computational and agent checks do not constitute independent human validation.
 \end{document}
