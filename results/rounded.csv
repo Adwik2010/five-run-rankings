@@ -1,0 +1,13 @@
+sample,k,unique_histograms,strict,reverse,weak,tie,max_width_units,minimax_loss,minimax_id,recorded_loss,two_sided_1pp
+full,2,1,1469,12,4,0,4,0,4,0,0
+full,3,1,1474,7,4,0,4,0,4,0,0
+full,4,1,1478,0,0,7,0,0,4,0,0
+design,2,1,104,1,0,0,4,0,13,0,0
+design,3,1,105,0,0,0,4,0,13,0,0
+design,4,1,102,0,0,3,0,0,13,0,0
+outside,2,0,767,10,3,0,4,0,4,0,0
+outside,3,0,770,7,3,0,4,0,4,0,0
+outside,4,0,776,0,0,4,0,0,4,0,0
+common,2,0,2660,25,16,0,3,1,74,0,0
+common,3,0,2669,22,10,0,3,0,74,0,0
+common,4,0,2683,0,0,18,0,0,74,0,0

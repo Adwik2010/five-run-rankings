@@ -1,0 +1,356 @@
+\documentclass{article}
+\usepackage{iclr2027_conference,times}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,microtype,etoolbox,url,xcolor}
+\usepackage[hidelinks]{hyperref}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\hypersetup{pdftitle={Which Agent Wins at Three Attempts? What Five-Run Tables Can Tell Us},pdfauthor={},pdfcreator={LaTeX}}
+\makeatletter
+\patchcmd{\@maketitle}{Under review as a conference paper at ICLR 2027}{ICLR 2027 Workshop on the Science of Evaluation \hfill Research draft}{}{\errmessage{Header}}
+\patchcmd{\@maketitle}{Paper under double-blind review}{Anonymous manuscript}{}{\errmessage{Subtitle}}
+\makeatother
+\definecolor{ink}{HTML}{15646B}
+\definecolor{hit}{HTML}{9B4518}
+\newcommand{\pa}[1]{\ensuremath{p_{#1}}}
+\newcommand{\grid}{\ensuremath{Q_{11}}}
+\newcommand{\eqn}[1]{equation~(\ref{#1})}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv\kern.1em #1}}
+\title{Which Agent Wins at Three Attempts?\\What Five-Run Tables Can Tell Us}
+\author{}
+\begin{document}
+\maketitle
+\begin{abstract}
+Which agent wins if we draw three of its five recorded attempts per task uniformly without replacement? Reporting only mean success and the fractions of tasks solved at least once and all five times can leave the answer open. In a public Terminal-Bench 2.0 panel, either side can win in 228 of 1,485 pairs. Only two of 3,942 comparisons across intermediate budgets actually reverse a strict lead on all three summaries. We derive sharp score bounds and ask what one more column can preserve. At 89 tasks with 1,001 display values, the minimum worst width is $20/890$ for monotone scores on fully recoverable integer grids, $4/890$ for rounded monotone averages and $1/890$ for arbitrary codes. On this panel an optimal rounded rule leaves 19 comparisons open to either winner across budgets two through four. The optimal grid rule leaves none. Simply adding pass@3 already eliminates all cases where each side can lead by a percentage point. Two extra counts suffice for exact recovery.
+\end{abstract}
+
+\section{A decision hidden in a five-run table}
+A reader finds a five-run evaluation where one agent leads on single-run success, coverage over five runs and consistency over all five. Would that agent still lead at three attempts? We compare random subsets of the same five records. Predicting the outcome of three new runs would require additional assumptions. Consider two entries in a public archive of Terminal-Bench 2.0 trials \citep{terminal,messing}. Both use a Gemini 3 Pro Preview model label. Table~\ref{tab:actual} shows what changes when a reader can see the distribution of successes across tasks.
+
+\begin{table}[!ht]
+\caption{A recorded reversal on 89 tasks. Each histogram counts tasks with zero through five successes. The first three scores are percentages. The last column counts successful three-run subsets out of 890. Labels describe the archived configurations.}
+\label{tab:actual}
+\centering\small
+\begin{tabular}{@{}lr r r c r@{}}
+\toprule
+Agent & Mean & Ever & All & Task histogram & Three tries \\
+\midrule
+sage & \textbf{65.2} & \textbf{76.4} & \textbf{53.9} & $(21,8,2,2,8,48)$ & $646$\\
+Factory Droid & 61.1 & 74.2 & 37.1 & $(23,2,5,9,17,33)$ & $\mathbf{647}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The difference is one successful subset in 890, about 0.11 percentage points. Eight tasks have just one recorded success for sage, compared with two for Factory Droid. Drawing three of five attempts misses that one success two times in five. On a task with three or more successes, any such draw succeeds. An additional success on an already reliable task can therefore raise the mean without helping at three attempts.
+
+Publish the six success counts if possible. Given the three baseline summaries, even two labeled counts suffice. But a results table can have a fixed schema that accepts only one more percentage. We characterize what readers can recover at budgets two through four and solve the resulting reporting problem. Many pairs can remain unresolved even when the leader is clear.
+
+
+\clearpage
+\section{What the reader can recover}
+Let $h_j$ count the tasks with $j$ successes among five recorded attempts, $0\le j\le5$, and let $T=\sum_jh_j$. Choose a task uniformly and then a uniform $k$-subset of its attempts. Following the combinatorial pass@$k$ calculation of \citet{chen}, the probability of at least one success is
+\begin{equation}\label{eq:score}
+p_k=\frac1T\sum_{j=0}^5 h_j\left(1-\frac{\binom{5-j}{k}}{\binom{5}{k}}\right),
+\qquad \binom{m}{k}=0\quad\text{if }m<k .
+\end{equation}
+This defines a property of the records even if attempts are dependent or ordered. The first $k$ chronological attempts, adaptive retries and future independent runs are different targets. We assume equally weighted tasks, binary outcomes, the same five attempts for each summary and no additional constraints linking systems.
+
+Our baseline release is $(p_1,p_5,A)$, where $A=h_5/T$ measures success on every attempt, a consistency criterion used in agent evaluation \citep{yao,bjarna}. It fixes $h_0=T(1-p_5)$, $h_5=TA$ and $s=\sum_j jh_j=5Tp_1$. Write $n=T-h_0-h_5$ and $r=s-5h_5-n$. For each nonnegative integer pair $(h_3,h_4)$ with $2h_3+3h_4\le r$, set
+\[
+h_2=r-2h_3-3h_4,\qquad h_1=n-h_2-h_3-h_4 .
+\]
+Keep the solution if $h_1\ge0$ and it agrees with any additional column. This enumerates every feasible histogram exactly once. Each can be realized by assigning the indicated success counts to tasks. A reader with the baseline and just two more counts, $h_3$ and $h_4$, can thus reconstruct the entire curve.
+
+\paragraph{Which comparisons are determined?}
+For system $i$ at one budget let $L_i,U_i$ be the minimum and maximum over its feasible set. A strict win over $j$ is certain exactly when $L_i>U_j$. Either system can win if $U_i>L_j$ and $U_j>L_i$. These statements apply to each pair separately. Several reversals need not be jointly possible. Touching ranges give one order or a tie, except when both are the same singleton, which forces a tie. We make no assumption that every value between two attainable extremes is available.
+
+\paragraph{A published example.}
+Table~5 of \citet{delta} reports these three binary summaries for 11 configurations on 65 science tasks. We isolate those columns. The authors rank by a separate continuous score. Under nearest-tenth percentage rounding the integer totals are unique, since even the finest baseline grid has spacing $100/325>0.1$ points. Row~6 leads row~8 on all three measures. Nevertheless, both outcomes in Table~\ref{tab:external} agree with the printed values.
+
+\begin{table}[!ht]
+\caption{Two possible reconstructions of DeltaScience rows 6 and 8. Each entry gives a histogram and its $650p_3$. Neither reconstruction asserts the actual outcomes.}
+\label{tab:external}\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Row 6, DeepSeek + DSH & Row 8, GLM + ZCode\\
+\midrule
+$(p_1,p_5,A)$ in \% & $(17.8,40.0,4.6)$ & $(15.4,36.9,3.1)$\\
+Row 8 wins & $(39,16,0,1,6,3)\quad196$ & $(41,4,18,0,0,2)\quad\mathbf{206}$\\
+Row 6 wins & $(39,3,20,0,0,3)\quad\mathbf{228}$ & $(41,16,0,0,6,2)\quad176$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across the 55 pairs at each of three budgets, the columns determine 155 strict orders. Eight comparisons allow either winner and two allow one winner or a tie. Row~1 is certain to lead at each budget. Thus the ambiguity matters to a reader choosing between some alternatives even though it never changes the overall leader here.
+
+The calculation for row~6 can be done by hand. The printed percentages imply 58 total successes, 26 tasks with any success and three with five. These leave $n=23$ interior tasks and $r=20$ excess hits. The enumeration gives 44 possible histograms. Their $650p_3$ values range from 196 to 228, using $650p_3=650-10h_0-4h_1-h_2$. All pairwise witnesses remain feasible even after imposing the pooled histogram in Figure~7 of \citet{delta} (Appendix~\ref{app:proof}).
+
+
+\clearpage
+\section{How much does the missing information matter?}
+\paragraph{A panel with known outcomes.}
+We use the public trial table accompanying Appendix M of \citet{messing}. The archive extends beyond the 50 labels analyzed in that appendix. It has 47,152 distinct trial identifiers, 109 agent--model labels and 89 tasks. We retain the 55 labels with exactly five records per task, totaling 11,498 successes in 24,475 attempts. Of the excluded labels, 46 have only shortfalls, five only excesses and three have both. The pooled success rate is 47.0\% in the retained records and 35.7\% elsewhere. We therefore report a conditional audit and check alternate inclusion rules below. We never impute, trim or run a task.
+
+For each system we compute its actual histogram, hide all but the chosen columns and enumerate the compatible alternatives. This is a controlled change to reporting. We preserve provider capitalization, so two labels differing only in case remain distinct (Appendix~\ref{app:proof}). Every baseline triple is unique.
+
+\begin{table}[!ht]
+\caption{Comparing all $\binom{55}{2}=1{,}485$ pairs using the three baseline columns. The first three counts partition the pairs. The last two count subsets of the either-winner column where \emph{each} side can lead by at least the given margin in percentage points.}
+\label{tab:base}\centering\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Budget & Strict order & Either winner & Win or tie & $\ge2$ points & $\ge5$ points\\
+\midrule
+2 &1,332 &145 &8 &42 &0\\
+3 &1,251 &228 &6 &128 &9\\
+4 &1,334 &135 &16 &56 &0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For a margin $\epsilon>0$, both leads are possible exactly when $\min(U_i-L_j,U_j-L_i)\ge\epsilon$. Table~\ref{tab:base} uses illustrative tolerances. Of 508 comparisons that allow either winner, 496 have a strict recorded order and 12 are tied in the records. Of the 1,314 pairs ordered strictly the same way on all baseline columns, 197 of their 3,942 budget comparisons allow a reversal. Only two actually run against that order. Besides Table~\ref{tab:actual}, ruley trails ii-agent-simple by $8/890$ at budget two, again with Gemini 3 Pro Preview labels. Neither observation establishes a stable performance difference.
+
+\paragraph{Choosing one system.}
+A system can tie for or take first place if $U_i\ge\max_j L_j$. To choose a single system before seeing the hidden counts, minimize its worst attainable shortfall
+\begin{equation}\label{eq:regret}
+R_i=\max\{0,\max_{j\ne i}U_j-L_i\}.
+\end{equation}
+The bound is sharp by placing the choice at its minimum and a competitor at its maximum. At budget three, five systems can finish first (Figure~\ref{fig:top}). System 55 minimizes $R_i$ with $31/890$ at risk, yet loses just $1/890$ to system 4 on the recorded data. System 15 leads uniquely on both mean and all-five success. Choosing it risks $40/890$ and costs $14/890$ in the records. Choosing highest coverage and breaking ties by mean instead picks system 4. It risks $35/890$ at budget three and loses nothing in the records at any budget.
+
+\begin{figure}[!ht]
+\centering\small
+\setlength{\unitlength}{1pt}
+\begin{picture}(380,104)
+\put(0,94){\scriptsize System}\put(49,94){\scriptsize $700$}\put(113,94){\scriptsize $720$}\put(177,94){\scriptsize $740$}\put(241,94){\scriptsize $760$}\put(305,94){\scriptsize $780$}\put(332,94){\scriptsize Recorded}
+\multiput(56,7)(64,0){5}{\color{black!20}\line(0,1){83}}
+\multiput(196.8,7)(0,4){21}{\color{black!50}\line(0,1){2}}
+\newcommand{\band}[5]{\put(4,#2){\makebox(17,0)[r]{#1}}\put(#3,#2){\color{ink}\linethickness{3pt}\line(1,0){#4}}\put(#5,#2){\color{hit}\circle*{6}}}
+\band{4}{82}{196.8}{89.6}{248}\put(345,79){760}
+\band{55}{65}{193.6}{115.2}{244.8}\put(345,62){759}
+\band{15}{48}{180.8}{57.6}{203.2}\put(345,45){746}
+\band{21}{31}{155.2}{137.6}{196.8}\put(345,28){744}
+\band{43}{14}{75.2}{128}{123.2}\put(345,11){721}
+\end{picture}
+\caption{All possible leaders at three attempts. Bars span attainable extremes of $890p_3$. Dots show recorded values. The dashed line marks the largest lower bound, 744. System 4 is Factory Droid with GPT-5.3-Codex. System 55 is terminus-3-3 with Gemini 3.1 Pro Preview.}
+\label{fig:top}
+\end{figure}
+
+
+\clearpage
+\section{Designing one additional column}
+Consider a publisher who keeps the baseline and can add one percentage. The publisher does not know the reader's budget. We seek the column minimizing the largest width $U-L$ over budgets $2,3,4$ and over all reports on $T$ tasks. This protects individual scores. It need not maximize the number of strict pairwise orders in a particular table.
+
+\paragraph{Sharp widths.}
+In units of $1/(10T)$, the rows of \eqn{eq:score} restricted to the four interior bins are $(4,7,9,10)$, $(6,9,10,10)$ and $(8,10,10,10)$. The endpoint bins are fixed. The baseline fixes both the sum and first moment of the interior counts. Subtracting two compatible histograms and solving these two equations gives
+\begin{align}
+d(a,b)&=(a,\ b-2a,\ a-2b,\ b),\nonumber\\
+10T\,\Delta(p_2,p_3,p_4)&=-(a+b,\ 2a+b,\ 2a),\quad a,b\in\mathbb Z .\label{eq:kernel}
+\end{align}
+Set $C=\|d\|_1/2$ and $M=\max(|a+b|,|2a+b|,2|a|)$. A difference is possible for some baseline report exactly when $C\le T$. The sum of its positive entries cannot exceed $T$. Conversely, use the positive and negative parts as separate histograms and give both the same $T-C$ additional tasks. The two resulting panels agree on every baseline total.
+
+Let the extra percentage report the mean of per-task weights $w_j/D$ with integers $0=w_0\le\cdots\le w_5=D$. Define $(u,v,w)=(w_2-w_1,w_3-w_2,w_4-w_3)$. Matching this column requires $(v-u)a+(w-v)b=0$. If $u=v=w$, it adds no information. Otherwise take
+\[
+(a,b)=(v-w,v-u)/\gcd(|v-w|,|v-u|).
+\]
+Every compatible difference is an integer multiple of this primitive direction. The largest feasible multiple has magnitude $\lfloor T/C\rfloor$, attained by the construction above. Thus the exact worst width is
+\begin{equation}\label{eq:width}
+W_T=\frac{M}{10T}\left\lfloor\frac{T}{C}\right\rfloor .
+\end{equation}
+
+\begin{table}[!ht]
+\caption{Worst widths at $T=89$ in units of $1/890$, maximized over all releases. Directions are unique up to sign for the informative columns shown. Appendix~\ref{app:proof} derives the baseline.}
+\label{tab:width}\centering\small
+\begin{tabular}{@{}lcrrrrr@{}}
+\toprule
+Extra column & $(a,b)$ & $C$ & Budget 2 & Budget 3 & Budget 4 & Worst\\
+\midrule
+None & --- & --- &89&148&118&148\\
+$p_2$ &$(1,-1)$&4&0&22&44&44\\
+$p_3$ &$(1,-2)$&6&14&0&28&28\\
+$p_4$ &$(0,1)$&2&44&44&0&44\\
+$Q_5$ &$(1,-3)$&8&22&11&22&22\\
+$Q_{11}$ &$(2,-7)$&18&20&12&16&20\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A column that fits the display.}
+We require that nearest-tenth percentage rounding recover \emph{every} integer numerator from $0$ to $DT$. For $T=89$, $D\le11$ suffices by grid spacing, and larger denominators have more potential numerators than display values. This is a conservative restriction on the whole grid, including numerators a particular score may never attain. It excludes some rules that could be decoded with help from the baseline. Every nonnegative triple with $u+v+w\le D$ occurs by taking $w_1=0$ and placing the remaining increment at the end. At $D=11$ this gives $\binom{14}{3}=364$ triples, including all smaller choices. Substituting each in \eqn{eq:width} gives a minimum of $20/890$, attained only in direction $(2,-7)$ up to sign. The winning increments are $(9,2,0)$. Their weights are $(0,0,9,11,11,11)/11$, so the additional score gives partial credit only to tasks with exactly two successes.
+
+
+\clearpage
+\section{What the grid rule preserves in the records}
+Write $H_j=T^{-1}\sum_{c=j}^5 h_c$. The two weighted scores from Table~\ref{tab:width} are
+\[
+Q_5=\frac{4H_2+H_3}{5},\qquad Q_{11}=\frac{9H_2+2H_3}{11}.
+\]
+Both measure the probability of at least two successes when the reader draws either four or five attempts uniformly without replacement. Choose four with probability $1/2$ for $Q_5$ or $5/11$ for $Q_{11}$. Only tasks with exactly two successes distinguish these budgets, since a four-run draw retains both successes with probability $3/5$. The choice of $5/11$ exploits the integer task count. With continuously divisible task mass, $Q_5$ is optimal among all linear columns (Appendix~\ref{app:proof}).
+
+\begin{table}[!ht]
+\caption{Effects of adding one column on the 55-system panel. The four middle columns partition $3\binom{55}{2}=4{,}455$ pair--budget comparisons. The column labeled Exact counts systems whose full histogram becomes unique. The final column gives the maximum observed width in units of $1/890$.}
+\label{tab:res}\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Added & Exact & Strict order & Either winner & Win or tie & Tie only & Width\\
+\midrule
+None &0&3,917&508&30&0&66\\
+$p_2$ &2&4,387&50&13&5&14\\
+$p_3$ &4&4,409&34&12&0&8\\
+$p_4$ &0&4,354&83&11&7&16\\
+$Q_5$ &7&4,402&31&22&0&6\\
+$Q_{11}$ &52&4,440&0&5&10&5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Adding $p_3$ eliminates every comparison in which each side could lead by one percentage point. It certifies more strict orders than $Q_5$ despite a worse maximum width (Table~\ref{tab:res}). With $p_3$ added, choosing the minimax system at each budget (breaking ties by lower ID) incurs zero recorded loss at all three budgets. The worst losses with $p_3$ added are $0,0,4$ in units of $1/890$. With $Q_{11}$ no pair can strictly reverse, although five still admit a win or tie. These results require decoding $Q_{11}$ jointly with the baseline. Sorting by $Q_{11}$ itself conflicts with 34 strict recorded orders at three attempts. Rounding just that fourth column to whole percentages leaves 55 comparisons open to either winner and 22 allowing a win or a tie.
+
+\paragraph{One extra task changes the answer.}
+The worst-width advantage of $Q_{11}$ over $Q_5$ is just $2/890$. At 90 tasks both grids still fit, yet the ranking reverses. Equation~(\ref{eq:width}) gives $25/900$ for $Q_{11}$ and $22/900$ for $Q_5$. The former now admits five copies of an 18-task difference. This sensitivity arises even with exact numbers. At 91 tasks rounding can cause additional loss (Appendix~\ref{app:proof}).
+
+\paragraph{Scope and prior work.}
+Recovering a curve from the entire count histogram has a parallel in sample-based rarefaction \citep{chao}. Bounding expectations from moments on finite supports is classical \citep{prekopa}. \citet{singh} study identification from a full count law under a sampling model, including extrapolation beyond the rollout depth. Here the missing information comes from summarizing an already observed panel \emph{within} its depth. Our integer design problem asks what to release when the whole count law is unavailable to the reader. Publishing multiple retry metrics and curves already has precedent \citep{bjarna}.
+
+The panels share tasks, models and systems across comparisons. These counts describe a finite table and carry no independent-sample interpretation. The reporting exercise is exploratory. We chose $p_3$ as a candidate before the rank audit. We added the precision, conditional and decision analyses after inspecting results. Even a lossless report does not measure instability across reruns.
+
+\clearpage
+\section{What if the displayed percentage can lose precision?}
+A reader who needs bounds on $p_k$ may be willing to lose the exact numerator of the added score. Keep the same display of 1,001 values but allow \emph{any} fixed real weights $0=f_0\le f_1\le\cdots\le f_5=1$. Print the mean as a percentage rounded once to the nearest tenth of a point, with upward ties. This enlarges the class in Section~4.
+
+\paragraph{Result.}
+At 89 tasks the smallest possible worst width in this class is $4/890$. One optimal rule prints
+\[
+Q_{50}=(49H_2+H_3)/50 .
+\]
+This is again the chance of two or more successes, now drawing four attempts with probability $1/20$ and five otherwise. Equal printed values imply $|48a+b|\le4$ since the integer numerators out of 4,450 differ by less than 4.45. If $a\ne0$, swap the histograms so $a\ge1$. Then $b\le-44$ and $C=2(a-b)\ge90$, impossible. Thus $a=0$ and $|b|\le4$, giving the upper bound by \eqn{eq:kernel}. Histograms $(11,0,4,0,4,70)$ and $(11,0,0,8,0,70)$ agree on the baseline, both print 87.6\%, and differ by four units at budgets two and three.
+
+\paragraph{Lower bound by a finite covering.}
+We give a computer-assisted proof over real weights. Let $u,v,w$ be the three interior increments of $f$ in order. The point
+\[
+(X,Y)=1000(u-v,v-w)
+\]
+lies in the triangle with vertices $(1000,0)$, $(-1000,1000)$ and $(0,-1000)$, since the increments are nonnegative with sum at most one and the origin is inside. Multiplying the display index before rounding by 89 makes one bin 89 units wide. In these units, the unrounded value is $1000\sum_j h_j f_j$. Two histograms differing by $d(a,b)$ have separation $\delta=|aX+bY|$ in these units.
+
+For any direction and step with $M\ge4$ and $C<89$, begin with its positive and negative parts. Pad both histograms with $j$ five-success tasks and $89-C-j$ zero-success tasks. As $j$ ranges from zero through $89-C$, this shifts both values by $1000j$ without changing their separation. Let $G$ be the largest circular gap in $\{1000j\bmod89\}$ on the circle of circumference 89. If $\delta<89-G$, the open interval of starting positions putting both values inside one bin has length $89-\delta>G$. Some padding therefore places both strictly inside the same bin, whatever their initial position. It witnesses a width of at least four units.
+
+To check coverage, begin with the closed triangle. For each $(a,b)$ retain only the two closed half-planes $aX+bY\ge89-G$ or $aX+bY\le G-89$ within each surviving polygon. Enumerate coprime $(i,j)$ in $[-89,89]^2$ up to sign, with first nonzero entry positive. Set $(a,b)$ to the smallest positive multiple with $M\ge4$. Skip $C\ge89$ and process in increasing lexicographic order of $(C,a,b)$. Exact rational clipping, retaining points and segments, leaves no point after 206 effective cuts. There are at most 39 surviving pieces at any step. The supplement gives the cuts in \texttt{strips.csv} and two checks, polygon clipping in \texttt{display.py} and boundary intersections in \texttt{vertices.py}. Thus every admissible rule admits such a collision.
+
+\paragraph{What the bound buys.}
+On the recorded panel the rounded $Q_{50}$ identifies only one histogram. It leaves 12, 7 and 0 comparisons open to either winner at budgets two, three and four. Both $Q_{11}$ and rounded $Q_{50}$ guarantee zero loss for system~4 at all three budgets (Table~\ref{tab:trade}). First place can be shared. At three attempts a histogram of $(11,3,9,0,7,59)$ still prints 84.1\% for rounded $Q_{50}$ and ties system~55 at $759/890$.
+
+\begin{table}[!ht]
+\caption{Three choices for one extra percentage. Worst width covers all 89-task panels. The last three columns use the recorded panel. Risk is the largest minimax shortfall across budgets. Width and risk are in units of $1/890$.}
+\label{tab:trade}\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Addition & Worst width & Exact histograms & Either winner & Risk\\
+\midrule
+$p_3$ &28 &4/55 &34 &4\\
+$Q_{11}$ &20 &52/55 &0 &0\\
+Rounded $Q_{50}$ &4 &1/55 &19 &0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{When will a fourth column be enough?}
+Return to the exact grid in Section~4. A publisher may know the baseline. We can decide whether an extra score would recover a row \emph{before} seeing the value of that score.
+
+\paragraph{A test using only the baseline.}
+Among $n$ interior tasks the excess above one success per task is $r$ and the shortfall from four is $3n-r$. For a primitive direction $d$ in \eqn{eq:kernel}, its positive and negative parts have equal mass $C$ and equal first moment. Let $x$ and $y$ be the excess and shortfall of either part. Both are positive. If either vanished, both parts would have to occupy the same single bin, contradicting disjoint support. For an informative extra column, the largest width over its possible values given this particular baseline is
+\begin{equation}\label{eq:conditional}
+\frac{M}{10T}\min\!\left(\left\lfloor\frac{r}{x}\right\rfloor,
+                 \left\lfloor\frac{3n-r}{y}\right\rfloor\right).
+\end{equation}
+Indeed, a difference of $m$ steps consumes $mx$ and $my$ of these two totals. When both fit, the unused totals are nonnegative and add to $3(n-mC)$. Assign the remaining $r-mx$ excess hits arbitrarily across $n-mC$ common tasks, up to three per task. This realizes the difference with the specified baseline. Keeping $h_0$ and $h_5$ fixed completes the construction. A zero bound certifies that the extra column distinguishes every feasible histogram, since every nonzero step changes at least one score.
+
+For $Q_{11}$ the positive part $(2,0,16,0)$ gives $x=32$ and $y=22$. In the DeltaScience table, $r$ ranges from 7 to 24. Thus \emph{every} row would be recovered exactly with $Q_{11}$, regardless of which of its compatible histograms generated the printed values. We checked all 362 candidates across 11 rows. This does not determine those missing values today. In contrast, only 10 of the 55 Terminal-Bench rows have guaranteed recovery by this test. The 52 exact reconstructions in Table~\ref{tab:res} depend on the observed fourth scores.
+
+Conditioning can change the optimal column. Minimizing the largest value of \eqn{eq:conditional} across the 55 known baseline rows gives $8/890$ with weights $(0,0,10,11,11,11)/11$, against $10/890$ for $Q_{11}$. This search uses the same 364 increment triples as Section~4. A fixed rule chosen before a benchmark and a rule tailored to its visible baseline need not agree.
+
+\paragraph{What if the cell can carry a code?}
+Suppose the fourth field can send any of 1,001 symbols conditional on the three known totals. Its sharp worst width at 89 tasks is $1/890$. With $h_0=h_5=0$ and 221 successes, 1,035 histograms fit the same baseline. Their score triples are distinct by \eqn{eq:kernel}. Two must share a symbol and differ by at least one unit. To attain this lower bound, first count the possibilities. For 89 interior tasks the maximum is 1,035 by enumerating $r=0,\ldots,267$ with the loops in Section~2. A smaller interior set embeds into one of these cases by padding with single-success tasks.
+
+If the possibilities fit, transmit their index. Otherwise group them by $h_1$, order each group by $h_4$ and pair consecutive entries, leaving a singleton when necessary. Feasible $h_4$ form a consecutive integer interval since $h_2,h_3$ are affine integer functions of $h_4$ at fixed $h_1$. Each pair differs by $d(0,1)$, hence by at most one unit in any score. At most 90 groups give at most $\lfloor(1035+90)/2\rfloor=562$ symbols for the pairs and singletons. This code needs a shared decoder. In the observed panel no row has more than 285 possibilities.
+
+\paragraph{Recommendation.}
+Print $p_3$ for a three-attempt decision. If a cell can hold two counts, print $h_3$ and $h_4$ as a labeled pair, for example \texttt{02/06} for system 4. With the baseline this is lossless. Archive all six counts for direct reuse.
+
+For a single percentage serving several budgets at 89 tasks, $Q_{11}$ preserves the full numerator grid, which alone does not guarantee a unique histogram. Rounded $Q_{50}$ minimizes worst width. Compute it from counts and round once. Rounding $H_2$ and $H_3$ to tenths of a percentage point first changes 17 of 55 displays. At three attempts system 4 can then score $759/890$ against a rival's $761/890$. Recompute the design for a different task count.
+
+
+\clearpage
+\begingroup\raggedright
+\begin{thebibliography}{10}
+\bibitem[Bjarnason et~al.(2026)]{bjarna}
+Bjarni Haukur Bjarnason, Andr\'e Silva, and Martin Monperrus.
+On randomness in agentic evals. \arx{2602.07150v3}, 2026.
+\bibitem[Chao \& Colwell(2017)]{chao}
+Anne Chao and Robert K. Colwell.
+\href{https://www.idescat.cat/sort/sort411/41.1.1.chao-colwell.pdf}{Thirty years of progeny from Chao's inequality: Estimating and comparing richness with incidence data and incomplete sampling.}
+\emph{SORT}, 41(1), 3--54, 2017.
+\bibitem[Chen et~al.(2021)]{chen}
+Mark Chen et~al. Evaluating large language models trained on code.
+\arx{2107.03374}, 2021.
+\bibitem[Merrill et~al.(2026)]{terminal}
+Mike A. Merrill et~al. Terminal-Bench: Benchmarking agents on hard, realistic tasks in command line interfaces.
+\arx{2601.11868}, 2026.
+\bibitem[Messing(2026)]{messing}
+Solomon Messing. Measurement error in LLM pipelines distorts annotation, evaluation, and benchmarking.
+\href{https://solomonmg.github.io/pdf/totalevalerror_si.pdf}{Supplementary information}, Appendix M, 2026.
+\href{https://github.com/SolomonMg/totalevalerror-replication/tree/4513d575eb339b858e361afa169167c0099755aa}{Replication archive, revision 4513d575}.
+\bibitem[Pr\'ekopa(1990)]{prekopa}
+Andr\'as Pr\'ekopa. The discrete moment problem and linear programming.
+\emph{Discrete Applied Mathematics}, 27(3), 235--254, 1990.
+\href{https://doi.org/10.1016/0166-218X(90)90068-N}{doi 10.1016/0166-218X(90)90068-N}.
+\bibitem[Singh \& Singh(2026)]{singh}
+Pranav Singh and Prashant Singh. What fixed-rollout pass@$k$ evaluations can identify.
+\arx{2609.09245}, 2026.
+\bibitem[Xu et~al.(2026)]{delta}
+Mingjun Xu et~al. DeltaScience: Benchmarking AI agents on real scientific problems.
+\arx{2611.35868v3}, 2026.
+\bibitem[Yao et~al.(2024)]{yao}
+Shunyu Yao, Noah Shinn, Pedram Razavi, and Karthik Narasimhan.
+$\tau$-bench: A benchmark for tool-agent-user interaction in real-world domains.
+\arx{2406.12045}, 2024.
+\end{thebibliography}
+\endgroup
+
+\section*{LLM Usage}
+OpenAI Codex agents proposed the research question, searched the literature, designed and derived the reporting rules, wrote and executed the analysis, checked the mathematical arguments, and drafted and revised the manuscript. Other agent sessions independently enumerated comparisons and checked the design and source tables. Automated checks included exact replay from the public file and exhaustive enumeration of small panels. The analysis uses existing benchmark outcomes. No agent generated new trial outcomes for this study. These computational and agent checks do not constitute independent human validation.
+
+\section*{Data and reproducibility}
+The anonymous supplement contains the derived histograms, the numerical transcription from Table~5 and Figure~7 of \citet{delta}, scripts and exact witnesses. With Python 3.12, run \texttt{python -I -B src/check.py} from the extracted directory. Supplying the path to the source file \texttt{data/processed/tbench2\_trials.csv} from the pinned archive of \citet{messing} repeats the aggregation and checks the input digest. To reproduce the ranges for DeltaScience row 6, run the following command.
+\begin{verbatim}
+python -I -B src/conditional.py 65 17.8 40.0 4.6
+\end{verbatim}
+
+
+\clearpage
+\appendix
+\section{Sharpness and reproducibility checks}\label{app:proof}
+\paragraph{Baseline bound.}
+For each score row in Section~4, subtract the line through its values at bins 1 and 4. The line contributes the same total for every compatible histogram. The residuals at bins 2 and 3 are $(1,1)$, $(5/3,4/3)$ and $(4/3,2/3)$ respectively, with zero at both ends. Multiply each row maximum by $T$ and round down to an integer, or an even integer for $p_4$ by \eqn{eq:kernel}. The resulting widths in numerator units are bounded by
+\[
+T,\qquad\lfloor 5T/3\rfloor,\qquad 2\lfloor 2T/3\rfloor .
+\]
+For $T\ge2$ put $q=(-T)\bmod 3$. Give one panel $T-q$ tasks with two successes and $q$ with three. Give the other $(T+q)/3$ tasks with four successes and the rest one. Both have $2T+q$ total successes and no endpoint tasks. Substitution attains all three bounds. For $T=1$ the baseline determines the histogram.
+
+\paragraph{Checking the discrete optimum.}
+For $u=0,\ldots,D$, $v=0,\ldots,D-u$ and $w=0,\ldots,D-u-v$, discard the redundant triples $u=v=w$. Reduce $(v-w,v-u)$ by its greatest common divisor, compute $C,M$ and minimize $M\lfloor89/C\rfloor$. The minima for $D=1$ through 3, $D=4$, $D=5$ through 10 and $D=11$ are respectively 44, 28, 22 and 20. For $Q_{11}$ the direction gives $d=(2,-11,16,-7)$. Four copies of its positive and negative parts with 17 identical extra tasks attain the bound. For the familiar pass columns the respective worst numerators are $2\lfloor T/4\rfloor$, $2\lfloor T/6\rfloor$ and $\lfloor T/2\rfloor$. Thus $p_3$ is always weakly best among these three.
+
+\paragraph{Continuous mass.}
+Normalize task mass to one and permit real frequencies. Any linear column leaves at least one nonzero direction in \eqn{eq:kernel}. Along that direction the largest width is $M/(10C)$ by the same positive-part construction. The triangle inequality gives
+\[
+C\le2(|a|+|b|)\le2(2|a|+|a+b|)\le4M .
+\]
+Consequently every linear column leaves width at least $1/40$. The only direction left by $Q_5$ has $(a,b)$ proportional to $(1,-3)$, where $C=8$ and $M=2$ at unit scale. This attains the bound.
+
+\paragraph{Precision matters.}
+At $T=91$, $(42,0,19,20,10,0)$ and $(42,3,3,43,0,0)$ have the same baseline. Their $Q_{11}$ numerators 501 and 500 out of 1,001 both display as 50.0\%. Conversely, with unrestricted precision, weights $(0,0,45,46,46,46)/46$ give $C=90$ and distinguish every compatible histogram at $T=89$. The optimum in Section~4 is conditional on a score family and a recoverable full grid. It says nothing about arbitrary codes.
+
+\paragraph{Selection sensitivity.}
+Of 50 labels marked \texttt{paper\_design} in the source, 15 are complete. Among their 315 comparisons the baseline, $p_3$, $Q_5$ and $Q_{11}$ releases leave 36, 4, 4 and 0 comparisons open to either winner. Among the 40 other complete systems the counts are 428, 27, 22 and 0 out of 2,340. We also take the 74 labels with exactly five trials on at least 87 tasks and retain their 70 common tasks with exactly five. The corresponding counts are 935, 38, 47 and 0 out of 8,103. The relative performance of $p_3$ and $Q_5$ changes. These are overlapping checks on the same archive. Labels 16 and 17 differ only in the capitalization of the provider suffix. Removing each in turn leaves 217 and 219 of 1,431 pairs open to either winner at budget three under the baseline. With $Q_{11}$ no such pair remains in either check.
+
+\paragraph{Pooled constraint.}
+The six percentages in Figure~7 of \citet{delta} uniquely imply $(437,70,48,37,24,99)$ pooled over $11\cdot65$ cells. For each row pair, start at $(0,0)$ and successively add all feasible $(h_2,h_3)$ for the other nine rows, retaining distinct sums up to $(48,37)$ coordinatewise. For each candidate pair check that subtracting its combined counts from $(48,37)$ gives a reachable sum. The other four bins follow from endpoint totals, task count and total successes. All 58,092 candidate pairs across 55 row pairs pass. This checks the pooled histogram in addition to the binary columns. Other published information could constrain the outcomes further.
+\end{document}

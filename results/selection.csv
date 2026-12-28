@@ -1,0 +1,10 @@
+report,k,choice,worst_loss,recorded_loss,strict_sign_disagreements
+coverage_then_mean,2,4,24,0,35
+Q11,2,4,24,0,22
+rounded_Q50,2,4,24,0,21
+coverage_then_mean,3,4,35,0,27
+Q11,3,4,35,0,34
+rounded_Q50,3,4,35,0,29
+coverage_then_mean,4,4,18,0,6
+Q11,4,4,18,0,52
+rounded_Q50,4,4,18,0,47

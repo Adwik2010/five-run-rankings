@@ -1,0 +1,7 @@
+rounding,k,changed_displays,either_winner,choice_4_lower,highest_rival_upper,system_4_risk,minimax_risk,minimax_id
+direct,2,0,12,735,734,0,0,4
+direct,3,0,7,759,759,0,0,4
+direct,4,0,0,774,772,0,0,4
+early,2,17,15,735,736,1,1,4
+early,3,17,9,759,761,2,2,4
+early,4,17,0,774,772,0,0,4
